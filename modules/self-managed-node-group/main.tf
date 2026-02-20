@@ -5,7 +5,7 @@ data "aws_caller_identity" "current" {}
 data "aws_default_tags" "current" {}
 
 data "aws_ami" "eks_default" {
-  count = var.create ? 1 : 0
+  count = var.create && var.ami_id == "" ? 1 : 0
 
   filter {
     name   = "name"
@@ -56,7 +56,7 @@ resource "aws_launch_template" "this" {
   description = var.launch_template_description
 
   ebs_optimized = var.ebs_optimized
-  image_id      = coalesce(var.ami_id, data.aws_ami.eks_default[0].image_id)
+  image_id      = var.ami_id != "" ? var.ami_id : data.aws_ami.eks_default[0].image_id
   instance_type = var.instance_type
   key_name      = var.key_name
   user_data     = module.user_data.user_data
